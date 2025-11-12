@@ -1,0 +1,65 @@
+﻿@model List<Producto>
+
+@{
+    ViewData["Title"] = "Lista de Productos";
+}
+
+<div class="container mt-4">
+    <h1 class="text-center">@ViewData["Title"]</h1>
+    <div class="d-flex justify-content-end mb-3">
+        <a asp-action="Crear" class="btn btn-success">Agregar Nuevo Producto</a>
+    </div>
+    <div class="text-end mb-3">
+        <a asp-action="ExportarExcel" class="btn btn-success">
+            <i class="fas fa-file-excel"></i> Exportar a Excel
+        </a>
+    </div>
+    @if (TempData["Alerta"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var mensaje = @Html.Raw(Json.Serialize(TempData["Alerta"]));
+                console.log(mensaje);
+                mostrarNotificacion(mensaje);
+            });
+        </script>
+    }
+
+
+
+
+    <!-- Tabla responsiva -->
+    <div class="table-responsive">
+        <table class="table table-striped table-dark">
+            <thead class="table-light">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cantidad</th>
+                    <th>Stock Mínimo</th>
+                    <th>Actualizar Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var producto in Model)
+                {
+                    <tr>
+                        <td data-label="Nombre">@producto.Nombre</td>
+                        <td data-label="Cantidad">@producto.Cantidad</td>
+                        <td data-label="Stock Mínimo">@producto.StockMinimo</td>
+                        <td data-label="Actualizar Stock">
+                            <form asp-action="ActualizarStock" method="post" class="d-flex flex-column flex-md-row align-items-start">
+                                <input type="hidden" name="id" value="@producto.Id" />
+                                <input type="number" name="cantidad" class="form-control mb-2 mb-md-0 me-md-2" placeholder="Nueva cantidad" required />
+                                <button type="submit" class="btn btn-primary mt-1 mt-md-0">Actualizar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Estilos adicionales -->
+
+<link href="~/css/form.css" rel="stylesheet" />

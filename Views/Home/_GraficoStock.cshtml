@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Productos con Bajo Stock</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>Estado de Stock de Productos</h2>
+        <canvas id="stockChart" width="400" height="200"></canvas>
+    </div>
+
+    <script>
+        async function cargarDatosGrafico() {
+            console.log("Intentando cargar datos para el gráfico"); // Verificar que la función se ejecuta
+
+            try {
+                const response = await fetch('/Home/ObtenerDatosGrafico');
+                console.log("Respuesta del fetch:", response);
+
+                const data = await response.json();
+                console.log("Datos recibidos para el gráfico:", data);
+
+                const nombres = data.map(p => p.nombre);
+                const cantidades = data.map(p => p.cantidad);
+                const stockMinimo = data.map(p => p.stockMinimo);
+                console.log("Nombres:", nombres);
+                console.log("Cantidades:", cantidades);
+                console.log("Stock Mínimo:", stockMinimo);
+
+                const ctx = document.getElementById('stockChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: nombres,
+                        datasets: [
+                            {
+                                label: 'Cantidad Actual',
+                                data: cantidades,
+                                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Stock Mínimo',
+                                data: stockMinimo,
+                                backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                                borderColor: 'rgba(255, 99, 132, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: 'white' // Color blanco para los textos de la leyenda
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    color: 'white' // Color blanco para etiquetas en el eje X
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: 'white' // Color blanco para etiquetas en el eje Y
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error("Error al cargar el gráfico:", error);
+            }
+        }
+
+        // Asegúrate de que la función se llama al cargar la página
+        document.addEventListener("DOMContentLoaded", cargarDatosGrafico);
+    </script>
+</body>
+</html>
